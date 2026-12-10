@@ -68,6 +68,9 @@ crash.*.log
 *.tfvars
 *.tfvars.json
 
+# Backend config local (04-estado-remoto): el .example sí se versiona
+backend.config
+
 # Ignore override files as they are usually used to override resources locally and so
 # are not checked in
 override.tf

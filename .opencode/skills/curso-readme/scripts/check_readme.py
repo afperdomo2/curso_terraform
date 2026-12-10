@@ -31,8 +31,14 @@ def slug(text: str) -> str:
     return "#" + s.replace(" ", "-")
 
 
+def strip_fences(text: str) -> str:
+    """Quita los bloques de código: un `# comentario` no es un título."""
+    return re.sub(r"^\s*```.*?^\s*```", "", text, flags=re.M | re.S)
+
+
 def check(path: Path) -> int:
-    text = path.read_text(encoding="utf-8")
+    raw = path.read_text(encoding="utf-8")
+    text = strip_fences(raw)
     base = path.parent
     problems = []
     warnings = []
@@ -40,8 +46,8 @@ def check(path: Path) -> int:
     headings = [m.group(2) for m in HEADING.finditer(text)]
     anchors = {slug(h) for h in headings}
 
-    # fences balanceados
-    fences = len(re.findall(r"^\s*```", text, re.M))
+    # fences balanceados (sobre el texto original)
+    fences = len(re.findall(r"^\s*```", raw, re.M))
     if fences % 2:
         problems.append(f"bloques de código sin cerrar ({fences} fences, número impar)")
 

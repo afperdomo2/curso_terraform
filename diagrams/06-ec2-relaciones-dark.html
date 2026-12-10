@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomía de la red de la clase 06 (oscuro)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #2d3142;
+      --color-ink: #f5f5f5;
+      --color-muted: #bfc0c0;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; }
+    .frame { max-width: 1120px; width: 100%; }
+    .eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
+    h1 { font-family: var(--font-serif); font-size: 28px; font-weight: 400; letter-spacing: -0.02em;
+      line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Nested · Curso Terraform · 06-ec2</p>
+    <h1>Anatomía de la red de la clase 06</h1>
+    <div class="diagram-container">
+  <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="relaciones-title relaciones-desc">
+    <title id="relaciones-title">Cómo se conectan las piezas de la clase 06</title>
+    <desc id="relaciones-desc">Diagrama de contención: el internet entra por el internet gateway a una VPC, la ruta 0.0.0.0/0 lleva a la subnet pública y el security group permite el puerto 80 hacia la instancia EC2.</desc>
+
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/>
+      </marker>
+      <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#f08a59"/>
+      </marker>
+    </defs>
+
+    <rect width="100%" height="100%" fill="#2d3142"/>
+
+    <!-- Anillos: internet queda fuera, la VPC contiene la subnet y el security group -->
+    <rect x="220" y="64" width="700" height="436" rx="8" fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+    <rect x="620" y="220" width="280" height="240" rx="8" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.45)" stroke-width="1"/>
+    <rect x="664" y="296" width="192" height="124" rx="8" fill="rgba(240,138,89,0.08)" stroke="rgba(240,138,89,0.55)" stroke-width="1" stroke-dasharray="4,4"/>
+
+    <rect x="232" y="56" width="120" height="16" fill="#2d3142"/>
+    <text x="240" y="68" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">VPC · 10.0.0.0/16</text>
+    <rect x="632" y="212" width="136" height="16" fill="#2d3142"/>
+    <text x="640" y="224" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">SUBNET · 10.0.1.0/24</text>
+    <rect x="676" y="288" width="80" height="16" fill="#2d3142"/>
+    <text x="684" y="300" fill="#f08a59" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">SG · 80/TCP</text>
+
+    <!-- Flujo: internet -> internet gateway -> instancia; la route table decide la salida -->
+    <line x1="180" y1="356" x2="260" y2="356" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <line x1="400" y1="356" x2="680" y2="356" stroke="#f08a59" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+    <path d="M800 176 V220" fill="none" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+    <rect x="196" y="336" width="48" height="12" fill="#2d3142"/>
+    <text x="220.0" y="345" fill="#949eb2" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP 80</text>
+    <rect x="516" y="336" width="48" height="12" fill="#2d3142"/>
+    <text x="540.0" y="345" fill="#949eb2" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">80/TCP</text>
+    <rect x="808" y="190" width="64" height="12" fill="#2d3142"/>
+    <text x="840.0" y="199" fill="#949eb2" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ASOCIADA</text>
+
+    <rect x="40" y="324" width="140" height="64" rx="6" fill="#2d3142"/>
+    <rect x="40" y="324" width="140" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+    <text x="110.0" y="358.0" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Internet</text>
+    <text x="110.0" y="374.0" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">usuarios</text>
+    <rect x="260" y="324" width="140" height="64" rx="6" fill="#2d3142"/>
+    <rect x="260" y="324" width="140" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+    <text x="330.0" y="358.0" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Internet Gateway</text>
+    <text x="330.0" y="374.0" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">entrada / salida</text>
+    <rect x="700" y="112" width="200" height="64" rx="6" fill="#2d3142"/>
+    <rect x="700" y="112" width="200" height="64" rx="6" fill="#393e53" stroke="#f5f5f5" stroke-width="1"/>
+    <text x="800.0" y="146.0" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Route table</text>
+    <text x="800.0" y="162.0" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0.0.0.0/0 → igw</text>
+    <rect x="680" y="320" width="160" height="72" rx="6" fill="#2d3142"/>
+    <rect x="680" y="320" width="160" height="72" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1"/>
+    <text x="760.0" y="358.0" fill="#f5f5f5" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">EC2</text>
+    <text x="760.0" y="374.0" fill="#bfc0c0" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">t3.micro · apache</text>
+
+    <!-- Anotación editorial -->
+    <text x="40" y="520" fill="#bfc0c0" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">pública = ruta al IGW + IP pública</text>
+
+    <!-- Leyenda -->
+    <line x1="40" y1="536" x2="920" y2="536" stroke="rgba(245,245,245,0.12)" stroke-width="0.8"/>
+    <line x1="40" y1="552" x2="72" y2="552" stroke="#f08a59" stroke-width="1.4"/>
+    <text x="80" y="556" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">TRÁFICO HTTP</text>
+    <line x1="200" y1="552" x2="232" y2="552" stroke="#bfc0c0" stroke-width="1" stroke-dasharray="5,4"/>
+    <text x="240" y="556" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">ASOCIACIÓN</text>
+    <rect x="360" y="545" width="28" height="14" rx="4" fill="none" stroke="rgba(240,138,89,0.55)" stroke-dasharray="4,4"/>
+    <text x="396" y="556" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">SECURITY GROUP</text>
+    <rect x="540" y="545" width="28" height="14" rx="4" fill="none" stroke="rgba(245,245,245,0.45)"/>
+    <text x="576" y="556" fill="#bfc0c0" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">CONTENCIÓN</text>
+  </svg>
+    </div>
+  </div>
+</body>
+</html>

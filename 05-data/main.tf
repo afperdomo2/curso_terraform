@@ -1,5 +1,5 @@
-data "aws_iam_group" "imported_group" {
-  group_name = "grp-developers"
+data "aws_iam_policy" "read_only" {
+  name = "IAMReadOnlyAccess"
 }
 
 resource "aws_iam_user" "new_user" {
@@ -12,15 +12,22 @@ resource "aws_iam_user" "new_user" {
   }
 }
 
-resource "aws_iam_user_group_membership" "add_to_group" {
-  user   = aws_iam_user.new_user.name
-  groups = [data.aws_iam_group.imported_group.group_name]
+resource "aws_iam_user_policy_attachment" "attach_read_only" {
+  user       = aws_iam_user.new_user.name
+  policy_arn = data.aws_iam_policy.read_only.arn
 }
 
 output "new_user_name" {
-  value = aws_iam_user.new_user.name
+  value       = aws_iam_user.new_user.name
+  description = "Nombre del usuario IAM creado"
 }
 
 output "new_user_arn" {
-  value = aws_iam_user.new_user.arn
+  value       = aws_iam_user.new_user.arn
+  description = "ARN del usuario IAM creado"
+}
+
+output "policy_name" {
+  value       = data.aws_iam_policy.read_only.name
+  description = "Policy existente (administrada por AWS) adjuntada al usuario"
 }

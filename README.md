@@ -80,9 +80,10 @@ terraform destroy
 
 Tres detalles que ahorran dolores de cabeza:
 
-- **`terraform.tfvars`**: cópialo desde `terraform.tfvars.example` en `01-intro`, `06-ec2` y
-  `07-modulos` (en 06 y 07 debes completar `key_name` con un key pair tuyo). Las demás clases funcionan
-  sin él porque sus variables tienen `default`.
+- **`terraform.tfvars`**: cópialo desde `terraform.tfvars.example` en `01-intro`, `03-almacenamiento`,
+  `04-estado-remoto`, `05-data`, `06-ec2` y `07-modulos` (en 06 y 07 debes completar `key_name` con un
+  key pair tuyo). En `04` el `.tfvars` solo define la región del **provider**; la región y el bucket del
+  **estado** van en `backend.config` (también ignorado).
 - **Backend remoto**: `04-estado-remoto` y `09-ci-cd` usan un backend S3 con `bucket` vacío, así que
   un `init` normal falla a propósito. Inicialízalos con
   `terraform init -backend-config="bucket=mi-bucket" -backend-config="region=us-east-1"`.
@@ -97,9 +98,9 @@ Tres detalles que ahorran dolores de cabeza:
 | [**01-intro** 📄](./01-intro/README.md) | Tu primer recurso en AWS (usuario IAM), variables, `.tfvars` y el ciclo `init → plan → apply → destroy`. |
 | [**02-outputs** 📄](./02-outputs/README.md) | Declarar `outputs`, leerlos con `terraform output` (`-raw`, `-json`) y usarlos como interfaz entre configuraciones. |
 | [**03-almacenamiento** 📄](./03-almacenamiento/README.md) | Bucket S3, etiquetas centralizadas en `locals` y outputs para nombre y ARN. |
-| [**04-estado-remoto** 📁](./04-estado-remoto/) | Mover el estado a un backend `s3`, `-backend-config` y bloqueo con `use_lockfile`. |
-| [**05-data** 📁](./05-data/) | Leer un grupo IAM existente con un `data` source y asociarle un usuario nuevo. |
-| [**06-ec2** 📁](./06-ec2/) | VPC pública completa (subnet, IGW, ruta, security group) y una instancia con Apache vía `user_data`. |
+| [**04-estado-remoto** 📄](./04-estado-remoto/README.md) | Mover el estado a un backend `s3`, `-backend-config` y bloqueo con `use_lockfile`. |
+| [**05-data** 📄](./05-data/README.md) | Leer una policy administrada por AWS con un `data` source y adjuntarla a un usuario nuevo. |
+| [**06-ec2** 📄](./06-ec2/README.md) | VPC pública completa (subnet, IGW, ruta, security group) y una instancia con Apache vía `user_data`. |
 | [**07-modulos** 📄](./07-modulos/README.md) | Refactorizar en módulos reutilizables: `networking`, `security` y `compute`. |
 | [**08-import** 📁](./08-import/) | Adoptar infraestructura existente con `terraform import`. |
 | [**09-ci-cd** 📁](./09-ci-cd/) | Pipeline con GitHub Actions: valida, planifica y aplica al hacer push a `main`. |
@@ -112,7 +113,7 @@ recursos que debes tener creados antes:
 | Clase | Necesita |
 |-------|----------|
 | `04-estado-remoto` | Un bucket S3 existente para el estado |
-| `05-data` | El grupo IAM `grp-developers` |
+| `06-ec2` | Un key pair EC2 en la región elegida (`key_name`) |
 | `08-import` | El bucket S3 `felipe-pruebas-s3-bucket` |
 | `09-ci-cd` | Un bucket de estado y los secrets de GitHub (§7) |
 
@@ -265,7 +266,7 @@ Dos formas de trabajar con recursos que ya existen, con propósitos distintos:
 | Crea recurso | No. Solo consulta. | No crea, pero lo vincula al recurso declarado. |
 | Lo gestiona Terraform | No. | Sí, a partir de la importación. |
 | Uso típico | Consultar IDs, ARNs o configuración. | Administrar algo que ya existe sin recrearlo. |
-| En el curso | [05-data](./05-data/) lee un grupo IAM. | [08-import](./08-import/) importa un bucket S3. |
+| En el curso | [05-data](./05-data/) lee una policy administrada por AWS. | [08-import](./08-import/) importa un bucket S3. |
 
 ---
 

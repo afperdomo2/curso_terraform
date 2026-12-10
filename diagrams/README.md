@@ -9,6 +9,9 @@ Así un mismo archivo sirve al README, a una presentación o a material de apoyo
 | `01-intro-arquitectura.*` | [`01-intro`](../01-intro/README.md) | Terraform CLI + `terraform.tfstate` local → usuario AWS IAM |
 | `02-outputs-arquitectura.*` | [`02-outputs`](../02-outputs/README.md) | Lo anterior + `terraform output` leyendo `user_name` y `user_arn` del estado |
 | `03-almacenamiento-arquitectura.*` | [`03-almacenamiento`](../03-almacenamiento/README.md) | Terraform CLI + estado local → bucket Amazon S3 (`local.common_tags`) |
+| `05-data-arquitectura.*` | [`05-data`](../05-data/README.md) | `data` source leyendo la policy `IAMReadOnlyAccess` + usuario nuevo y su attachment |
+| `06-ec2-arquitectura.*` | [`06-ec2`](../06-ec2/README.md) | Internet → internet gateway → subnet pública → instancia EC2 con Apache |
+| `06-ec2-relaciones.*` | [`06-ec2`](../06-ec2/README.md) | Contención: VPC > subnet > security group > EC2, con el flujo HTTP (skill `diagram-design`) |
 
 ## Formato de cada diagrama
 

@@ -1,1 +1,5 @@
-key_name = "XXXXX" # Nombre de tu par de claves
+region       = "us-east-2"
+org_name     = "felipecorp"
+project_name = "tfcourse"
+environment  = "dev"
+key_name     = "XXXXX" # reemplaza por el nombre de un key pair tuyo en us-east-2

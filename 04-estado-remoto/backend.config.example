@@ -1,0 +1,5 @@
+# Backend S3 del estado (plantilla). Cópialo como `backend.config` y ajusta el bucket si no es tuyo.
+# `region` es la del BUCKET, no la del provider. Si no coincide, S3 responde 301.
+bucket = "afperdomocorp-bodegatech-tfstate"
+key    = "curso-terraform/04-estado-remoto/terraform.tfstate"
+region = "us-east-2"

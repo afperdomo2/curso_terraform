@@ -1,0 +1,4 @@
+region       = "us-east-2"
+project_name = "tfcourse"
+enviroment   = "staging"
+created_by   = "felipe"

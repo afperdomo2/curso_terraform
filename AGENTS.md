@@ -27,8 +27,10 @@ terraform apply plan.out
 
 - Las credenciales de AWS vienen del entorno; ninguna está configurada en el repositorio.
 - El `terraform.tfvars` local está en `.gitignore`. Copia `terraform.tfvars.example` → `terraform.tfvars`
-  en `01-intro`, `03-almacenamiento`, `06-ec2` y `07-modulos`. `06-ec2`/`07-modulos` requieren el nombre
-  de un key pair EC2 existente (`key_name`).
+  en `01-intro`, `03-almacenamiento`, `04-estado-remoto`, `05-data`, `06-ec2` y `07-modulos`.
+  `06-ec2`/`07-modulos` requieren el nombre de un key pair EC2 existente (`key_name`). En
+  `04-estado-remoto`, el `.tfvars` solo define la región del provider; la región y el bucket del estado
+  van en `backend.config` (también ignorado) para `-backend-config`.
 - No hay suite de tests ni otros linters: la verificación es `terraform fmt --check` +
   `terraform validate`.
 
@@ -48,10 +50,12 @@ terraform apply plan.out
   PR ejecutan plan, pero los push a `main` ejecutan `terraform apply plan.out` contra AWS real. El
   README describe solo plan; el workflow aplica. Trata los cambios en `09-ci-cd` sobre `main` como
   despliegues.
-- Algunas clases dependen de recursos AWS preexistentes con nombres hardcodeados: `05-data` necesita
-  el grupo IAM `grp-developers`; `08-import` necesita el bucket `felipe-pruebas-s3-bucket` y crea el
-  usuario IAM `terraform-test-user`; `04-estado-remoto`/`09-ci-cd` necesitan un bucket de estado
-  existente.
+- Algunas clases dependen de recursos AWS preexistentes con nombres hardcodeados: `08-import` necesita
+  el bucket `felipe-pruebas-s3-bucket` y crea el usuario IAM `terraform-test-user`; `04-estado-remoto`
+  y `09-ci-cd` necesitan un bucket de estado existente.
+- `05-data` lee la policy administrada `IAMReadOnlyAccess` (existe en toda cuenta), así que no requiere
+  recursos previos. El plan Free de AWS no permite crear grupos IAM (`iam:CreateGroup` está denegado
+  por la SCP del plan); por eso la clase usa una policy y no un grupo.
 
 ## Diagramas
 
@@ -64,12 +68,11 @@ en el README, una presentación o material de apoyo sin duplicarlo. Detalle y co
 |------------------|-------------|------------|
 | **Arquitectura / topología** (el diagrama principal de una clase) | skill `stack-diagram`: logos oficiales de Terraform, AWS, etc. sobre tiles, grupos estilo cloud-vendor | `diagrams/<clase>-<slug>.html` (fuente) + `.png` y `-dark.png` (render claro/oscuro) |
 | Flujos, secuencias, decisiones, grafos de dependencias | **Mermaid** en línea | bloque ` ```mermaid ` dentro del README de la clase |
-| Piezas editoriales sueltas (póster, slide) | skill `diagram-design` | archivo aparte; **no** se usa para el README |
+| Explicación de relaciones (contención, jerarquía, proceso) | skill `diagram-design` | `diagrams/<clase>-<slug>.html` + PNG claro/oscuro, embebido en el README |
 
-- **Por qué esa división**: los logos reales solo los da `stack-diagram` (una imagen vale más que un
-  diagrama de cajas iguales); los flujos se benefician de ser texto — se revisan en el diff y GitHub
-  los renderiza sin binarios. `diagram-design` produce HTML editorial que habría que exportar a PNG,
-  así que no aporta sobre Mermaid dentro del README.
+- **Por qué esa división**: los logos reales solo los da `stack-diagram`; los flujos se benefician de
+  ser texto (se revisan en el diff y GitHub los renderiza sin binarios); `diagram-design` aporta la
+  lectura editorial cuando hay que explicar jerarquía o contención que una topología no muestra.
 - **Nombres**: `<clase>-<slug>` en minúsculas (`01-intro-arquitectura.png`).
 - **Idioma**: etiquetas en español; el HTML del diagrama usa `lang="es"`.
 - **En el README**: la imagen se referencia como `../diagrams/<archivo>.png` con `<picture>` para el
