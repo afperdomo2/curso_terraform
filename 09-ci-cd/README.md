@@ -4,7 +4,8 @@
 > se asume que ya sabes crear recursos, usar un backend remoto y leer un plan.
 
 Hasta ahora Terraform corría en tu máquina. Esta clase lo lleva a un **runner de GitHub Actions**:
-cada pull request genera un `plan`, y cada push a `main` lo aplica. El estado vive en S3 (clase 04) y
+cada pull request genera un `plan`, cada push a `main` lo aplica, y también puedes lanzarlo a mano
+cuando quieras. El estado vive en S3 (clase 04) y
 las credenciales de AWS en **secrets**, nunca en el repositorio.
 
 La idea de la clase: automatizar el ciclo `init → fmt → validate → plan → apply` para que la
@@ -19,7 +20,7 @@ infraestructura se revise y despliegue como cualquier otro cambio de código.
 - [🧭 Arquitectura](#-arquitectura)
 - [📁 Estructura de archivos](#-estructura-de-archivos)
 - [🔧 El workflow](#-el-workflow)
-- [🔀 Pull request vs. push a main](#-pull-request-vs-push-a-main)
+- [🔀 Pull request vs. push vs. manual](#-pull-request-vs-push-vs-manual)
 - [🔐 Secrets](#-secrets)
 - [🚀 Cómo configurarlo](#-cómo-configurarlo)
 - [💻 Ejecutarlo en local](#-ejecutarlo-en-local)
@@ -96,7 +97,7 @@ raíz del repositorio. Por eso define `working-directory: 09-ci-cd`.
 
 ## 🔧 El workflow
 
-Se dispara solo cuando cambia algo en `09-ci-cd/`:
+Se dispara cuando cambia algo en `09-ci-cd/` o a mano desde **Actions → Run workflow**:
 
 ```yaml
 on:
@@ -106,6 +107,7 @@ on:
   pull_request:
     branches: [ main ]
     paths: [ "09-ci-cd/**" ]
+  workflow_dispatch:   # botón "Run workflow"
 ```
 
 Pasos del job:
@@ -119,18 +121,18 @@ Pasos del job:
 | 5 | `terraform fmt --check` | Avisa si hay archivos sin formato (`continue-on-error`). |
 | 6 | `terraform validate` | Valida la configuración. |
 | 7 | `terraform plan -out plan.out` | Genera el plan y lo guarda. |
-| 8 | `terraform apply plan.out` | Solo en `push` a `main`. |
+| 8 | `terraform apply plan.out` | En `push` a `main` o en un run manual. |
 
 > 💡 El `apply` crea **dos** recursos: el bucket `${org}-${project}-${env}-ci-cd` y el objeto
 > `index.html` dentro de él.
 
 ---
 
-## 🔀 Pull request vs. push a main
+## 🔀 Pull request vs. push vs. manual
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/09-ci-cd-flujo-dark.png">
-  <img alt="Flujo: el evento dispara init y plan; un push a main además aplica y crea el bucket y publica el índice" src="../diagrams/09-ci-cd-flujo.png" width="1000">
+  <img alt="Flujo: el evento dispara init y plan; un push a main o un run manual además aplica y crea el bucket y publica el índice" src="../diagrams/09-ci-cd-flujo.png" width="1000">
 </picture>
 
 <sub>Flowchart (skill `diagram-design`). Fuente editable: [`diagrams/09-ci-cd-flujo.html`](../diagrams/09-ci-cd-flujo.html).</sub>
@@ -139,6 +141,7 @@ Pasos del job:
 |--------|-----------|----------|
 | **Pull request** | init → fmt → validate → **plan** | No (solo lee el estado y la nube) |
 | **Push a `main`** | Todo lo anterior + **apply** | **Sí**: crea/actualiza recursos |
+| **Manual** (`Run workflow`) | Todo lo anterior + **apply** | **Sí**: deploy a demanda |
 
 Este es el patrón "plan en el PR, apply al mergear". Si quieres más control, añade un environment con
 aprobación manual o restringe quién puede hacer push a `main`.
@@ -169,7 +172,8 @@ configuración de credenciales fallan.
 3. **Crea el bucket de estado** (o reutiliza uno) y pon su nombre en `S3_BUCKET_NAME`. El backend de
    `backend.tf` tiene el `bucket` vacío a propósito: se completa con `-backend-config` (la región ya
    está puesta).
-4. **Haz push a `main`** cambiando algo en `09-ci-cd/` y revisa la pestaña **Actions**.
+4. **Haz push a `main`** cambiando algo en `09-ci-cd/` o lanza el workflow a mano
+   (**Actions → Terraform Deploy - 09-ci-cd → Run workflow**, rama `main`).
 
 > 💡 En un proyecto real, evita Access Keys de larga duración: usa **OIDC** entre GitHub y AWS
 > (`configure-aws-credentials` con `role-to-assume`). Las claves fijas son lo más simple para el

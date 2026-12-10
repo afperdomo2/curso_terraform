@@ -9,6 +9,7 @@ on:
     branches: [ main ]
     paths:
       - "09-ci-cd/**"
+  workflow_dispatch: # Permite lanzarlo a mano desde Actions → Run workflow
 
 jobs:
   terraform:
@@ -57,8 +58,8 @@ jobs:
         id: terraform-plan
         run: terraform plan -out plan.out
 
-      # Aplica los cambios en la infraestructura solo si el evento es un push a la rama main
+      # Aplica los cambios en push a main o en un run manual; un PR solo planifica
       - name: Terraform Apply
         id: terraform-apply
         run: terraform apply plan.out
-        if: github.event_name == 'push' # Solo aplica los cambios en la rama main, no en pull requests
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
