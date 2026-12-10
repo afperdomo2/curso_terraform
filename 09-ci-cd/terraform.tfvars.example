@@ -1,0 +1,6 @@
+# Copia este archivo como terraform.tfvars si quieres fijar los valores.
+# Todas las variables tienen default: la clase funciona sin él.
+region       = "us-east-2"
+org_name     = "felipecorp"
+project_name = "tfcourse"
+environment  = "dev"

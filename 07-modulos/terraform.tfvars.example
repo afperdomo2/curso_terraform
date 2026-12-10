@@ -1,12 +1,10 @@
-# Copia terraform.tfvars.example y renombralo a terraform.tfvars
-# Luego completa los valores requeridos.
+# Copia este archivo como terraform.tfvars y completa key_name con un key pair tuyo.
+key_name = "XXXXX" # nombre de un key pair en us-east-2
 
-key_name = "TU_KEY_PAIR_AQUI"
-
-# Opcionales (tienen defaults):
-# region         = "us-east-1"
-# org_name       = "felipecorp"
-# project_name   = "tfcourse"
-# environment    = "dev"
-# instance_type  = "t3.micro"
-# instance_count = 1
+# Opcionales (tienen default)
+region         = "us-east-2"
+org_name       = "felipecorp"
+project_name   = "tfcourse"
+environment    = "dev"
+instance_type  = "t3.micro"
+instance_count = 1

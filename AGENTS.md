@@ -28,6 +28,7 @@ terraform apply plan.out
 - Las credenciales de AWS vienen del entorno; ninguna está configurada en el repositorio.
 - El `terraform.tfvars` local está en `.gitignore`. Copia `terraform.tfvars.example` → `terraform.tfvars`
   en `01-intro`, `03-almacenamiento`, `04-estado-remoto`, `05-data`, `06-ec2` y `07-modulos`.
+  `09-ci-cd` incluye un `.example` opcional: sus variables tienen default.
   `06-ec2`/`07-modulos` requieren el nombre de un key pair EC2 existente (`key_name`). En
   `04-estado-remoto`, el `.tfvars` solo define la región del provider; la región y el bucket del estado
   van en `backend.config` (también ignorado) para `-backend-config`.
@@ -50,9 +51,9 @@ terraform apply plan.out
   PR ejecutan plan, pero los push a `main` ejecutan `terraform apply plan.out` contra AWS real. El
   README describe solo plan; el workflow aplica. Trata los cambios en `09-ci-cd` sobre `main` como
   despliegues.
-- Algunas clases dependen de recursos AWS preexistentes con nombres hardcodeados: `08-import` necesita
-  el bucket `felipe-pruebas-s3-bucket` y crea el usuario IAM `terraform-test-user`; `04-estado-remoto`
-  y `09-ci-cd` necesitan un bucket de estado existente.
+- Algunas clases dependen de recursos AWS preexistentes con nombres hardcodeados: `08-import` importa
+  el bucket `afperdomocorp-curso-terraform-import` y le habilita el versionado; `04-estado-remoto` y
+  `09-ci-cd` necesitan un bucket de estado existente.
 - `05-data` lee la policy administrada `IAMReadOnlyAccess` (existe en toda cuenta), así que no requiere
   recursos previos. El plan Free de AWS no permite crear grupos IAM (`iam:CreateGroup` está denegado
   por la SCP del plan); por eso la clase usa una policy y no un grupo.

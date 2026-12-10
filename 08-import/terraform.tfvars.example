@@ -1,0 +1,2 @@
+# Copia este archivo como terraform.tfvars
+region = "us-east-2"

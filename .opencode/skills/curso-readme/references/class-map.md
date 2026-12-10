@@ -11,9 +11,9 @@ en una clase anterior, se enlaza en vez de explicarse otra vez. Actualízalo al 
 | `04-estado-remoto` | Backend `s3`, `-backend-config`, `use_lockfile`, `init -migrate-state` | `01` (estado local) | backend S3 (bucket existente) | ✅ README |
 | `05-data` | `data` sources, `aws_iam_policy` (administrada), `aws_iam_user_policy_attachment` | `01` (recursos y variables) | policy administrada (existe) + `aws_iam_user` | ✅ README |
 | `06-ec2` | Red completa (VPC, subnet, IGW, ruta, SG), `data aws_ami`, EC2 + `user_data`, `key_name` | `01`, `03` (`locals`), `05` (`data`) | VPC, EC2, SG | ✅ README |
-| `07-modulos` | Módulos reutilizables, inputs/outputs entre módulos, refactor | `03` (locals), `06` (infra) | igual que `06` | ✅ README previo al patrón (revisar estilo) |
-| `08-import` | Bloque `import {}` declarativo, `lifecycle.prevent_destroy` | `01`, `03` | bucket S3 existente, `aws_iam_user` | ⏳ pendiente |
-| `09-ci-cd` | CI/CD con GitHub Actions, backend remoto en CI, secrets | `04` (backend), `07` (módulos) | S3 + GitHub Actions | ⏳ pendiente |
+| `07-modulos` | Módulos reutilizables, inputs/outputs entre módulos, refactor | `03` (locals), `06` (infra) | igual que `06` | ✅ README |
+| `08-import` | Bloque `import {}` declarativo, `aws_s3_bucket_versioning`, `lifecycle.prevent_destroy` | `01`, `03` | bucket S3 existente | ✅ README |
+| `09-ci-cd` | CI/CD con GitHub Actions, backend remoto en CI, secrets, apply que crea bucket + objeto | `04` (backend), `07` (módulos) | S3 (`aws_s3_bucket`, `aws_s3_object`), GitHub Actions | ✅ README |
 
 ## Notas que ahorran trabajo al documentar
 
@@ -25,10 +25,12 @@ en una clase anterior, se enlaza en vez de explicarse otra vez. Actualízalo al 
 - **`05-data`**: usa una policy administrada en vez de un grupo porque el plan Free bloquea
   `iam:CreateGroup`/`AddUserToGroup` por SCP. El código usa `var.enviroment` (sic); documéntalo tal cual;
   no lo corrijas sin pedirlo.
-- **`07-modulos`**: su README es anterior al patrón del curso; si lo tocas, alinéalo con la plantilla.
+- **`07-modulos`**: la infraestructura es **idéntica** a `06`; el diagrama y la documentación giran en
+  torno a la composición en módulos, no a la topología. No dupliques el `stack-diagram` de 06 para la red.
 - **`08-import`**: el código usa un **bloque `import {}`** (declarativo, Terraform ≥ 1.5), no el
-  comando `terraform import`. El README raíz habla del comando; al documentar la clase, aclara ambas
-  formas.
+  comando `terraform import`; el README de la clase explica ambos. El bucket que se importa es
+  `afperdomocorp-curso-terraform-import` (creado fuera de Terraform) y `prevent_destroy` hace que
+  `terraform destroy` falle a propósito.
 - **`09-ci-cd`**: el workflow **aplica** en push a `main`, no solo planifica. Verificado en
   `.github/workflows/terraform-ci-cd.yml`.
 - **Plantillas de variables**: `06-ec2` y `07-modulos` requieren `key_name`; `01-intro` requiere

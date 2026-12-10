@@ -12,6 +12,10 @@ Así un mismo archivo sirve al README, a una presentación o a material de apoyo
 | `05-data-arquitectura.*` | [`05-data`](../05-data/README.md) | `data` source leyendo la policy `IAMReadOnlyAccess` + usuario nuevo y su attachment |
 | `06-ec2-arquitectura.*` | [`06-ec2`](../06-ec2/README.md) | Internet → internet gateway → subnet pública → instancia EC2 con Apache |
 | `06-ec2-relaciones.*` | [`06-ec2`](../06-ec2/README.md) | Contención: VPC > subnet > security group > EC2, con el flujo HTTP (skill `diagram-design`) |
+| `07-modulos-arquitectura.*` | [`07-modulos`](../07-modulos/README.md) | Tres módulos (`networking`, `security`, `compute`) y los outputs que se pasan como inputs |
+| `08-import-arquitectura.*` | [`08-import`](../08-import/README.md) | Bucket S3 importado (punteado) + versionado habilitado |
+| `09-ci-cd-arquitectura.*` | [`09-ci-cd`](../09-ci-cd/README.md) | GitHub Actions → Terraform → AWS (bucket + `index.html`), con el estado en S3 |
+| `09-ci-cd-flujo.*` | [`09-ci-cd`](../09-ci-cd/README.md) | Flowchart: PR = solo plan; push a `main` = plan + apply (bucket + `index.html`) |
 
 ## Formato de cada diagrama
 

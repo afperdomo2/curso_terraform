@@ -68,7 +68,7 @@ El orden de [`02-outputs/README.md`](../../../02-outputs/README.md) es el canón
 | Variables | Tabla con tipo y default. |
 | Buenas prácticas | 4–6 bullets, cada uno con su porqué. |
 | Errores comunes | Tabla síntoma / causa / solución, con mensajes reales. |
-| Limpieza | `terraform destroy` (también como último paso de "Cómo ejecutar"), qué borra y comprobación final. |
+| Limpieza | Qué borra y cómo comprobarlo. `terraform destroy` va como último paso de "Cómo ejecutar" **salvo que falle a propósito** (p. ej. `prevent_destroy`): en ese caso solo va aquí y el flujo enlaza a esta sección. |
 | Checklist | Casillas verificables al terminar. |
 | Siguiente clase | Qué viene y qué se reutiliza. |
 
@@ -176,3 +176,5 @@ y emojis con VS16 en títulos. Después revisa a mano:
   por un bloque "Punto de partida" porque la tabla duplicaba cinco secciones del propio README.
 - Terminar el README en `apply` y dejar `terraform destroy` solo en el checklist: el alumno se queda
   con recursos (y costos). Va como último paso de "Cómo ejecutar" **y** con su sección de Limpieza.
+- Poner `terraform destroy` en el flujo cuando falla a propósito (`prevent_destroy`): en la clase 08 se
+  quitó del flujo y se enlazó a Limpieza, donde están el `-target` y el `state rm`.

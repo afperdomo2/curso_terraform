@@ -101,9 +101,9 @@ Tres detalles que ahorran dolores de cabeza:
 | [**04-estado-remoto** 📄](./04-estado-remoto/README.md) | Mover el estado a un backend `s3`, `-backend-config` y bloqueo con `use_lockfile`. |
 | [**05-data** 📄](./05-data/README.md) | Leer una policy administrada por AWS con un `data` source y adjuntarla a un usuario nuevo. |
 | [**06-ec2** 📄](./06-ec2/README.md) | VPC pública completa (subnet, IGW, ruta, security group) y una instancia con Apache vía `user_data`. |
-| [**07-modulos** 📄](./07-modulos/README.md) | Refactorizar en módulos reutilizables: `networking`, `security` y `compute`. |
-| [**08-import** 📁](./08-import/) | Adoptar infraestructura existente con `terraform import`. |
-| [**09-ci-cd** 📁](./09-ci-cd/) | Pipeline con GitHub Actions: valida, planifica y aplica al hacer push a `main`. |
+| [**07-modulos** 📄](./07-modulos/README.md) | Refactoriza la infraestructura de 06 en tres módulos reutilizables: `networking`, `security` y `compute`. |
+| [**08-import** 📄](./08-import/README.md) | Adopta un bucket S3 que ya existía con un bloque `import`, le habilita el versionado y lo protege con `prevent_destroy`. |
+| [**09-ci-cd** 📄](./09-ci-cd/README.md) | Pipeline con GitHub Actions: valida, planifica y aplica al hacer push a `main`. |
 
 <sub>📄 = clase con guía completa · 📁 = código de la clase (sin README todavía)</sub>
 
@@ -114,7 +114,7 @@ recursos que debes tener creados antes:
 |-------|----------|
 | `04-estado-remoto` | Un bucket S3 existente para el estado |
 | `06-ec2` | Un key pair EC2 en la región elegida (`key_name`) |
-| `08-import` | El bucket S3 `felipe-pruebas-s3-bucket` |
+| `08-import` | El bucket S3 `afperdomocorp-curso-terraform-import` (o uno tuyo) |
 | `09-ci-cd` | Un bucket de estado y los secrets de GitHub (§7) |
 
 ---

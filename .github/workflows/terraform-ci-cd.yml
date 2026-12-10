@@ -33,13 +33,13 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
+          aws-region: us-east-2
 
       # Inicializar, validar y planificar la infraestructura
       - name: Terraform Init
         id: terraform-init
         run: terraform init -backend-config="bucket=${{ secrets.S3_BUCKET_NAME }}"
-          -backend-config="region=us-east-1"
+          -backend-config="region=us-east-2"
 
       # Formato de Terraform para verificar que el código esté correctamente formateado
       - name: Terraform Format Check
