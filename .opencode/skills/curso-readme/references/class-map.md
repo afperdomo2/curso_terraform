@@ -1,0 +1,34 @@
+# Mapa de conceptos por clase
+
+Qué introduce cada clase y qué se asume. Úsalo para **no repetir** teoría: si un concepto ya está
+en una clase anterior, se enlaza en vez de explicarse otra vez. Actualízalo al documentar una clase.
+
+| Clase | Concepto nuevo | Asume | Recursos AWS | Doc |
+|-------|----------------|-------|--------------|-----|
+| `01-intro` | Primer recurso, variables, `.tfvars`, ciclo `init → plan → apply → destroy`, estado local | — | `aws_iam_user` | ✅ README |
+| `02-outputs` | `outputs`, `terraform output` (`-raw`, `-json`), contrato entre configuraciones | `01` (recursos, variables, ciclo) | `aws_iam_user` | ✅ README |
+| `03-almacenamiento` | `locals` / `common_tags`, bucket S3, `force_destroy`, nombres compuestos | `01` y `02` (los outputs **no** se repiten) | `aws_s3_bucket` | ✅ README |
+| `04-estado-remoto` | Backend `s3`, `-backend-config`, `use_lockfile`, `init -migrate-state` | `01` (estado local) | backend S3 (bucket existente) | ⏳ pendiente |
+| `05-data` | `data` sources, `aws_iam_group`, membresía de grupo | `01` (recursos y variables) | `aws_iam_group` (existente) + `aws_iam_user` | ⏳ pendiente |
+| `06-ec2` | Red completa (VPC, subnet, IGW, ruta, SG), `data aws_ami`, EC2 + `user_data`, `key_name` | `01`, `03` (`locals`) | VPC, EC2, SG | ⏳ pendiente |
+| `07-modulos` | Módulos reutilizables, inputs/outputs entre módulos, refactor | `03` (locals), `06` (infra) | igual que `06` | ✅ README previo al patrón (revisar estilo) |
+| `08-import` | Bloque `import {}` declarativo, `lifecycle.prevent_destroy` | `01`, `03` | bucket S3 existente, `aws_iam_user` | ⏳ pendiente |
+| `09-ci-cd` | CI/CD con GitHub Actions, backend remoto en CI, secrets | `04` (backend), `07` (módulos) | S3 + GitHub Actions | ⏳ pendiente |
+
+## Notas que ahorran trabajo al documentar
+
+- **`02-outputs`**: la clase *no* adopta el usuario de `01`; es otro root module con otro estado. No
+  escribas "reutiliza el usuario".
+- **`03-almacenamiento`**: los archivos se llaman `local.tf` y `output.tf` (singular); a Terraform le
+  da igual el nombre, pero lo habitual es `locals.tf` / `outputs.tf`. Los outputs ya se explicaron en
+  `02`: aquí solo se listan.
+- **`05-data`**: el código usa `var.enviroment` (sic). Documéntalo tal cual y anótalo como detalle;
+  no lo corrijas sin pedirlo.
+- **`07-modulos`**: su README es anterior al patrón del curso; si lo tocas, alinéalo con la plantilla.
+- **`08-import`**: el código usa un **bloque `import {}`** (declarativo, Terraform ≥ 1.5), no el
+  comando `terraform import`. El README raíz habla del comando; al documentar la clase, aclara ambas
+  formas.
+- **`09-ci-cd`**: el workflow **aplica** en push a `main`, no solo planifica. Verificado en
+  `.github/workflows/terraform-ci-cd.yml`.
+- **Plantillas de variables**: `06-ec2` y `07-modulos` requieren `key_name`; `01-intro` requiere
+  `region` y `app_name` si no se copia el `.example`.

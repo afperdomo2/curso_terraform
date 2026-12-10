@@ -1,0 +1,4 @@
+region       = "us-east-2"
+org_name     = "felipecorp"
+project_name = "tfcourse"
+environment  = "dev"

@@ -2,203 +2,167 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Bienvenido al curso de Terraform. Este repositorio contiene ejemplos básicos y comandos esenciales para iniciar tu flujo de trabajo con Terraform.
+Curso práctico de **Terraform sobre AWS**. Se empieza creando un primer recurso y se avanza hasta
+módulos reutilizables y CI/CD. Cada clase es un proyecto independiente que se puede ejecutar solo,
+con su propio estado, así que puedes entrar por cualquier punto.
 
-## 📖 Tabla de Contenidos
+> **¿Primera vez con Terraform?** Empieza por [01-intro](./01-intro/README.md).
+> **¿Ya lo conoces?** Ve directo a la [tabla de clases](#-3-clases-del-curso).
 
-- [1. Inicio rápido](#-1-inicio-rápido)
-- [2. Comandos principales de Terraform](#-2-comandos-principales-de-terraform)
-- [3. Otros comandos útiles](#-3-otros-comandos-útiles)
-- [4. Recomendación](#-4-recomendación)
-- [5. Clases del curso](#-5-clases-del-curso)
-- [6. CI/CD con GitHub Actions](#-6-ciacd-con-github-actions)
-- [7. Variables](#-7-variables)
-- [8. Storage de Terraform](#-8-storage-de-terraform)
-- [9. Remote state y backend](#-9-remote-state-y-backend)
-- [10. Terraform Registry](#-10-terraform-registry)
-- [11. Comparativa: `data` vs `import`](#-11-comparativa-data-vs-import)
-- [12. Utilidades](#-12-utilidades)
+## 📖 Tabla de contenidos
+
+- [1. Requisitos](#-1-requisitos)
+- [2. Cómo usar el repositorio](#-2-cómo-usar-el-repositorio)
+- [3. Clases del curso](#-3-clases-del-curso)
+- [4. Comandos esenciales](#-4-comandos-esenciales)
+- [5. Variables](#-5-variables)
+- [6. Estado y backend remoto](#-6-estado-y-backend-remoto)
+- [7. CI/CD con GitHub Actions](#-7-cicd-con-github-actions)
+- [8. Terraform Registry](#-8-terraform-registry)
+- [9. `data` vs `import`](#-9-data-vs-import)
+- [10. Makefile](#-10-makefile)
+- [11. Utilidades](#-11-utilidades)
+- [12. Diagramas](#-12-diagramas)
 - [Licencia](#-licencia)
-
-## 🚀 1. Inicio rápido
-
-### 1.1. Prepara tu directorio de trabajo para otros comandos
-
-```sh
-terraform init
-```
-
-```sh
-# Analiza tus archivos en busca de errores de sintaxis y lógica interna (requiere init)
-terraform validate
-```
-
-### 1.2. Genera un plan especulativo de ejecución y lo guarda con el nombre dado
-
-Realiza una comparación real del código contra la nube. Ejemplo: Si colocamos una región de AWS que no existe, en este punto se genera el error, al hacer el plan.
-
-```sh
-# Genera un plan especulativo de ejecución y lo guarda con el nombre dado
-terraform plan -out plan.out
-
-# 1. Setear una variable al construir el plan
-terraform plan -out plan.out -var="project_name=curso_terraform"
-
-# 2. Setear las variables desde un archivo, aunque por defecto Terraform ya las toma de terraform.tfvars
-terraform plan -out plan.out -var-file="terraform.tfvars"
-
-# 3. Setear las configuraciones de 'backend', como por ejemplo el 'bucket' u otras
-terraform init -backend-config="region=us-east-1" -backend-config="bucket=apps-afperdomo-backup-bucket"
-```
-
-### 1.3. Crea o actualiza la infraestructura del plan guardado
-
-```sh
-terraform apply "plan.out"
-```
-
-### 1.4. Eliminar la infraestructura creada
-
-```sh
-# Destruir todos los recursos craedos
-terraform destroy
-
-# Destruir solo un recurso
-terraform destroy -target=aws_instance.ec2_instance
-```
-
-### Otros comandos
-
-```sh
-# Formatea el código con el estándar de HashiCorp. Estética y alineación de texto
-terraform fmt -recursive
-```
-
-## 📌 2. Comandos principales de Terraform
-
-- `init`      : Prepara tu directorio de trabajo para otros comandos.
-- `validate`  : Verifica si la configuración es válida.
-- `plan`      : Muestra los cambios que se aplicarán.
-- `apply`     : Crea o actualiza la infraestructura.
-- `destroy`   : Elimina la infraestructura creada.
-
-## 🧰 3. Otros comandos útiles
-
-- `console`      : Prueba expresiones de Terraform en una consola interactiva.
-- `fmt`          : Formatea tu configuración en el estilo estándar.
-- `force-unlock` : Libera un bloqueo atascado en el workspace actual.
-- `get`          : Instala o actualiza módulos remotos de Terraform.
-- `graph`        : Genera un gráfico Graphviz de los pasos de una operación.
-- `import`       : Asocia infraestructura existente con un recurso de Terraform.
-- `login`        : Obtiene y guarda credenciales para un host remoto.
-- `logout`       : Elimina credenciales locales guardadas para un host remoto.
-- `metadata`     : Comandos relacionados con metadatos.
-- `modules`      : Muestra todos los módulos declarados en el directorio.
-- `output`       : Muestra los valores de salida del módulo raíz.
-- `providers`    : Muestra los proveedores requeridos por esta configuración.
-- `refresh`      : Actualiza el estado para que coincida con los sistemas remotos.
-- `show`         : Muestra el estado actual o un plan guardado.
-- `state`        : Administración avanzada del estado.
-- `taint`        : Marca un recurso como no funcional.
-- `untaint`      : Elimina el estado "tainted" de un recurso.
-- `version`      : Muestra la versión actual de Terraform.
-- `workspace`    : Administración de workspaces.
-
-## ✅ 4. Recomendación
-
-Ejecuta `terraform init` antes de usar `plan`, `apply` o `destroy` para asegurarte de que el directorio de trabajo esté correctamente configurado.
-
-## 🎓 5. Clases del curso
-
-| Clase | Descripción |
-| --- | --- |
-| **01-intro** | Creación de un usuario IAM básico con variables en `variables.tf` y valores en `terraform.tfvars`.
-| **02-outputs** | Reutiliza el usuario IAM de `01` y agrega `outputs` para exponer `user_name` y `user_arn`.
-| **03-almacenamiento** | Crea un bucket S3 (`aws_s3_bucket`) con `local.common_tags` y genera salidas para nombre y ARN.
-| **04-estado-remoto** | Configura un backend remoto `s3` para que el estado de Terraform se almacene fuera del directorio local.
-| **05-data** | Usa un `data` source `aws_iam_group` para leer un grupo IAM existente, crea usuario IAM y lo asocia al grupo.
-| **06-ec2** | Implementa una VPC pública, subnet, IGW, ruta, security group y una instancia EC2 con `user_data` para desplegar Apache.
-| **07-modulos** | Muestra la descomposición en módulos reutilizables: `networking`, `security` y `compute` dentro de `07-modulos/modules`.
-| **08-import** | Importa un bucket S3 existente a Terraform y asocia un usuario IAM, demostrando el workflow de `terraform import`.
-| **09-ci-cd** | Implementa un flujo de CI/CD con GitHub Actions que valida y planifica cambios en Terraform automáticamente.
-
-## 🚀 6. CI/CD con GitHub Actions
-
-Este repositorio incluye un flujo automatizado de **Integración Continua** en `09-ci-cd/` que valida y planifica cambios de Terraform cada vez que realizas un `push` a la rama `main`.
-
-### 📋 6.1. ¿Qué hace el workflow?
-
-El archivo `.github/workflows/terraform-ci-cd.yml` ejecuta automáticamente:
-
-1. **Inicializa Terraform** (`terraform init`)
-2. **Valida el formato** (`terraform fmt --check`) — solo avisa si hay errores de estilo
-3. **Valida la configuración** (`terraform validate`)
-4. **Genera un plan** (`terraform plan`) — muestra qué cambios se harían en AWS
-
-El workflow se ejecuta **solo cuando hay cambios en `09-ci-cd/`** para evitar ejecuciones innecesarias.
-
-### 🔐 6.2. Variables de entorno (Secrets)
-
-Para que el workflow pueda autenticarse en AWS, necesitas configurar dos **secrets** en tu repositorio de GitHub:
-
-| Secret | Descripción |
-| --- | --- |
-| `AWS_ACCESS_KEY_ID` | ID de acceso de tu usuario IAM en AWS |
-| `AWS_SECRET_ACCESS_KEY` | Clave secreta del usuario IAM en AWS |
-| `S3_BUCKET_NAME` | Nombre del bucket para almacenar el estado |
-
-#### ¿Cómo agregar secrets en GitHub?
-
-1. Ve a tu repositorio en GitHub
-2. `Settings` → `Secrets and variables` → `Actions`
-3. Click en `New repository secret`
-4. Agrega cada secret con su valor correspondiente
-
-> **⚠️ Nota importante:** Estos valores nunca deben subirse al repositorio. Los secrets en GitHub están encriptados y solo son accesibles para los workflows autorizados.
-
-### 🛠️ 6.3. ¿Cómo obtener las credenciales?
-
-Si aún no tienes credenciales de AWS, crea un usuario IAM:
-
-1. Accede a AWS Console → **IAM** → **Users**
-2. Crea un nuevo usuario (ej: `github-actions-user`)
-3. Asigna permisos necesarios (ej: `AmazonS3FullAccess`)
-4. En **Security credentials**, genera una **Access Key**
-5. Copia el **Access Key ID** y la **Secret Access Key** a los secrets de GitHub
-
-### 📝 6.4. Cómo usar el workflow
-
-Simplemente realiza cambios en `09-ci-cd/` y haz push a `main`:
-
-```sh
-cd 09-ci-cd
-# Realiza tus cambios en los archivos .tf
-git add .
-git commit -m "feat: add new resource"
-git push origin main
-```
-
-El workflow se ejecutará automáticamente. Puedes ver el resultado en **GitHub** → **Actions** → **Terraform Plan - 09-ci-cd**.
-
-### ✅ 6.5. Referencia
-
-- Ver el workflow completo: `.github/workflows/terraform-ci-cd.yml`
-- Documentación oficial: [GitHub Actions con Terraform](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
 
 ---
 
-## 📦 7. Variables
+## 🎓 1. Requisitos
 
-En este curso se usan dos archivos principales para gestionar variables:
+| Herramienta | Para qué |
+|-------------|----------|
+| **Terraform ≥ 1.10** | Todo el curso (`use_lockfile` del backend S3 requiere 1.10+). Probado con `1.17.3` y el provider AWS `6.41.0`. |
+| **Cuenta de AWS** | Las clases crean recursos reales (IAM, S3, EC2). |
+| **Credenciales en el entorno** | `aws configure`, `AWS_PROFILE` o variables `AWS_*`. |
+| *Opcional:* `make` | Atajos de los comandos de Terraform (ver [§10](#-10-makefile)). |
+| *Opcional:* `graphviz` | Para `make graph` / `terraform graph`. |
 
-- `variables.tf`: define las variables que Terraform espera recibir.
-- `terraform.tfvars`: contiene valores concretos que se aplican automáticamente cuando se ejecuta `terraform plan` o `terraform apply`.
+Comprueba que todo responde antes de empezar:
 
-### 📄 7.1. Uso de `variables.tf`
+```sh
+terraform version
+aws sts get-caller-identity   # debe devolver tu cuenta y usuario/rol
+```
 
-Este archivo debe contener la definición de cada variable con su tipo y descripción.
+> 🔒 No hay credenciales en el repositorio. Los `.tfvars` locales están en `.gitignore` porque pueden
+> contener valores sensibles.
 
-Ejemplo:
+---
+
+## 🚀 2. Cómo usar el repositorio
+
+Cada directorio numerado es un **root module independiente**: tiene sus propios archivos, su propio
+estado y no depende de las demás clases.
+
+```
+curso_terraform/
+├── 01-intro … 09-ci-cd/   # una carpeta por clase = un root module de Terraform
+├── diagrams/              # diagramas de arquitectura (fuente HTML + PNG)
+├── .github/workflows/     # CI/CD de la clase 09
+├── Makefile               # atajos de los comandos
+└── README.md
+```
+
+El flujo es siempre el mismo, **dentro** del directorio de la clase:
+
+```sh
+cd 01-intro
+cp terraform.tfvars.example terraform.tfvars   # solo 01, 06 y 07 lo necesitan
+terraform init
+terraform fmt
+terraform validate
+terraform plan -out plan.out
+terraform apply plan.out
+
+# al terminar la práctica
+terraform destroy
+```
+
+Tres detalles que ahorran dolores de cabeza:
+
+- **`terraform.tfvars`**: cópialo desde `terraform.tfvars.example` en `01-intro`, `06-ec2` y
+  `07-modulos` (en 06 y 07 debes completar `key_name` con un key pair tuyo). Las demás clases funcionan
+  sin él porque sus variables tienen `default`.
+- **Backend remoto**: `04-estado-remoto` y `09-ci-cd` usan un backend S3 con `bucket` vacío, así que
+  un `init` normal falla a propósito. Inicialízalos con
+  `terraform init -backend-config="bucket=mi-bucket" -backend-config="region=us-east-1"`.
+- **Siempre limpia**: `terraform destroy` al terminar la práctica, para no dejar recursos ni costos.
+
+---
+
+## 📌 3. Clases del curso
+
+| Clase | Qué aprendes |
+|-------|--------------|
+| [**01-intro** 📄](./01-intro/README.md) | Tu primer recurso en AWS (usuario IAM), variables, `.tfvars` y el ciclo `init → plan → apply → destroy`. |
+| [**02-outputs** 📄](./02-outputs/README.md) | Declarar `outputs`, leerlos con `terraform output` (`-raw`, `-json`) y usarlos como interfaz entre configuraciones. |
+| [**03-almacenamiento** 📄](./03-almacenamiento/README.md) | Bucket S3, etiquetas centralizadas en `locals` y outputs para nombre y ARN. |
+| [**04-estado-remoto** 📁](./04-estado-remoto/) | Mover el estado a un backend `s3`, `-backend-config` y bloqueo con `use_lockfile`. |
+| [**05-data** 📁](./05-data/) | Leer un grupo IAM existente con un `data` source y asociarle un usuario nuevo. |
+| [**06-ec2** 📁](./06-ec2/) | VPC pública completa (subnet, IGW, ruta, security group) y una instancia con Apache vía `user_data`. |
+| [**07-modulos** 📄](./07-modulos/README.md) | Refactorizar en módulos reutilizables: `networking`, `security` y `compute`. |
+| [**08-import** 📁](./08-import/) | Adoptar infraestructura existente con `terraform import`. |
+| [**09-ci-cd** 📁](./09-ci-cd/) | Pipeline con GitHub Actions: valida, planifica y aplica al hacer push a `main`. |
+
+<sub>📄 = clase con guía completa · 📁 = código de la clase (sin README todavía)</sub>
+
+**Ruta sugerida:** `01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09`. Las clases 04, 05 y 08 usan
+recursos que debes tener creados antes:
+
+| Clase | Necesita |
+|-------|----------|
+| `04-estado-remoto` | Un bucket S3 existente para el estado |
+| `05-data` | El grupo IAM `grp-developers` |
+| `08-import` | El bucket S3 `felipe-pruebas-s3-bucket` |
+| `09-ci-cd` | Un bucket de estado y los secrets de GitHub (§7) |
+
+---
+
+## 🧰 4. Comandos esenciales
+
+| Comando | Qué hace |
+|---------|----------|
+| `terraform init` | Prepara el directorio: descarga providers/módulos y crea `.terraform/`. |
+| `terraform fmt -recursive` | Aplica el estilo oficial de HashiCorp. |
+| `terraform validate` | Verifica sintaxis y referencias internas (requiere `init`). |
+| `terraform plan -out plan.out` | Compara tu código contra la nube real y guarda el plan. |
+| `terraform show plan.out` | Lee un plan guardado sin volver a calcularlo. |
+| `terraform apply plan.out` | Ejecuta el plan revisado (sin pedir confirmación). |
+| `terraform output` | Muestra los valores de salida del módulo raíz. |
+| `terraform state list` | Lista los recursos que Terraform está gestionando. |
+| `terraform destroy` | Elimina lo declarado en la configuración. |
+| `terraform graph` | Genera el grafo de dependencias en formato DOT. |
+
+> Un `plan` **no** crea nada y un `apply` sin `plan.out` pide confirmación escribiendo `yes`.
+> El error de una región de AWS inexistente aparece en el `plan`, no en el `init`.
+
+### Otros comandos útiles
+
+| Comando | Para qué |
+|---------|----------|
+| `console` | Probar expresiones de Terraform en una consola interactiva. |
+| `force-unlock` | Liberar un bloqueo de estado atascado. |
+| `get` | Instalar o actualizar módulos remotos. |
+| `import` | Asociar un recurso existente con un recurso declarado. |
+| `login` / `logout` | Guardar o borrar credenciales de un host remoto (Terraform Cloud). |
+| `modules` | Listar los módulos declarados. |
+| `providers` | Ver providers y versiones en uso. |
+| `refresh` | Sincronizar el estado con la infraestructura real. |
+| `state` | Administración avanzada del estado (`mv`, `rm`, `show`…). |
+| `taint` / `untaint` | Marcar un recurso para recrearlo, o quitar la marca. |
+| `workspace` | Gestionar workspaces (`list`, `new`, `select`). |
+| `version` | Ver la versión instalada de Terraform. |
+
+---
+
+## 📦 5. Variables
+
+Hay dos archivos, y la diferencia importa:
+
+| Archivo | Qué contiene | ¿Se versiona? |
+|---------|--------------|---------------|
+| `variables.tf` | **Declaración**: nombre, `type`, `description`, `default`. | Sí |
+| `terraform.tfvars` | **Valores** concretos del entorno. | No (`.gitignore`) |
 
 ```hcl
 variable "project_name" {
@@ -208,84 +172,33 @@ variable "project_name" {
 }
 ```
 
-### 📝 7.2. Uso de `terraform.tfvars`
+Se pueden pasar de varias formas; de menor a mayor precedencia:
 
-Este archivo define los valores que quieres usar en tu entorno. No se recomienda subirlo a un repositorio si contiene datos sensibles.
+1. `default` de la variable
+2. Variables de entorno `TF_VAR_project_name=...`
+3. `terraform.tfvars` y `*.auto.tfvars`
+4. `-var-file` / `-var` (si se repiten, gana el último)
 
-Ejemplo:
-
-```hcl
-project_name  = "curso_terraform"
-app_terraform = "app_terraform"
-created_by    = "terraform"
-aws_region    = "us-east-1"
+```sh
+terraform plan -var="project_name=demo"
+terraform plan -var-file="prod.tfvars"
+export TF_VAR_project_name=demo
 ```
 
-### 🚀 7.3. Formas de pasar variables
+> Se explican a fondo en [01-intro](./01-intro/README.md) (§ Variables) y los `locals` en
+> [07-modulos](./07-modulos/README.md).
 
-- Con `terraform.tfvars` o archivos con extensión `.auto.tfvars`
-- Con la opción `-var`:
+---
 
-  ```sh
-  terraform plan -var="project_name=curso_terraform"
-  ```
+## 💾 6. Estado y backend remoto
 
-- Con variables de entorno usando el prefijo `TF_VAR_`:
+Terraform guarda en `terraform.tfstate` el mapa entre tu código y los recursos reales. Sin ese
+archivo no sabe qué existe: **es la pieza más importante del proyecto**.
 
-  ```sh
-  export TF_VAR_project_name=curso_terraform
-  ```
-
-### 💡 7.4. Recomendaciones
-
-- Usa `description` en cada variable.
-- Si no hay un valor por defecto, exige que el usuario lo proporcione.
-- No guardes valores sensibles en archivos `.tfvars` sin control de acceso.
-
-## 🗄️ 8. Storage de Terraform
-
-Terraform guarda el estado de la infraestructura en un archivo llamado `terraform.tfstate`. Este archivo contiene la información actual de los recursos creados y es fundamental para que Terraform pueda calcular cambios futuros.
-
-En la clase `04-estado-remoto` se muestra cómo mover este estado a un backend remoto usando `s3`, con parámetros como `bucket`, `key`, `region`, `encrypt` y `use_lockfile`.
-
-### 🔹 Storage local
-
-Por defecto, este curso utiliza el storage local, es decir, el archivo `terraform.tfstate` se crea en el directorio del proyecto. Esto funciona bien para ejemplos pequeños, pero no es ideal cuando varias personas o equipos trabajan sobre la misma infraestructura.
-
-### 🔹 Remote backend
-
-Para proyectos colaborativos, se recomienda usar un backend remoto. Algunos ejemplos comunes son:
-
-- `S3` + `DynamoDB` para bloqueo de estado en AWS.
-- `Terraform Cloud` o `Terraform Enterprise`.
-- `Azure Storage Account`.
-- `Google Cloud Storage`.
-
-El backend remoto asegura que:
-
-- el estado se comparte entre el equipo,
-- el estado no se pierde accidentalmente,
-- se evita la edición concurrente con bloqueo de estado.
-
-### 🔹 Buenas prácticas
-
-- No subas `terraform.tfstate` al repositorio.
-- Usa un backend remoto cuando trabajes en equipo.
-- Protege las credenciales usadas para acceder al backend.
-
-## 🔧 9. Remote state y backend
-
-Cuando se usa un backend remoto, Terraform deja de guardar el estado en el directorio local y lo almacena en un servicio compartido. En la clase `04-estado-remoto` se implementa un backend `s3` con un archivo de configuración de backend para definir:
-
-- `bucket` : nombre del bucket S3 que guarda el estado.
-- `key` : ruta y nombre del archivo de estado dentro del bucket.
-- `region` : región donde se ubica el bucket.
-- `encrypt` : habilita el cifrado del estado en reposo.
-- `use_lockfile` : permite bloqueo para evitar cambios concurrentes.
-
-### 📁 Archivo `backend.tf`
-
-El backend puede definirse en un archivo como `backend.tf` o directamente en `main.tf` dentro del bloque `terraform`. Un ejemplo típico es:
+- **Local** (la mayoría de las clases: 01–03 y 05–08): un `terraform.tfstate` en la carpeta. Sirve
+  para aprender, no para trabajar en equipo.
+- **Remoto** ([04-estado-remoto](./04-estado-remoto/) y [09-ci-cd](./09-ci-cd/)): el estado vive en
+  S3, cifrado, con bloqueo para evitar dos `apply` a la vez.
 
 ```hcl
 terraform {
@@ -294,79 +207,102 @@ terraform {
     key          = "terraform.tfstate"
     region       = "us-east-1"
     encrypt      = true
-    use_lockfile = true
+    use_lockfile = true   # bloqueo nativo de S3 (sin DynamoDB)
   }
 }
 ```
 
-Al usar un archivo `backend.tf`, el contenido se mantiene separado de los recursos y se hace más fácil cambiar o reconfigurar el backend.
+Buenas prácticas: no versionar el `.tfstate`, proteger el bucket (cifrado + acceso mínimo) y usar
+backend remoto en cuanto haya más de una persona. Terraform Cloud, Azure Storage y GCS son
+alternativas válidas al backend S3.
 
-### 🚀 `terraform init` con `-backend-config`
+---
 
-A veces no quieres dejar valores fijos en el archivo de backend. En ese caso puedes pasar valores al inicializar el directorio con `terraform init`:
+## 🔁 7. CI/CD con GitHub Actions
+
+El workflow [`terraform-ci-cd.yml`](./.github/workflows/terraform-ci-cd.yml) trabaja sobre
+`09-ci-cd/` y se dispara solo cuando cambia algo en esa carpeta:
+
+| Evento | Qué ejecuta |
+|--------|-------------|
+| **Pull request** | `init` → `fmt --check` → `validate` → `plan` (no modifica AWS) |
+| **Push a `main`** | Lo anterior + `apply plan.out` → **crea infraestructura real en AWS** |
+
+> ⚠️ Un push a `main` con cambios en `09-ci-cd/` **despliega**. Revísalo como un deploy, no como una
+> validación.
+
+Secrets necesarios en **Settings → Secrets and variables → Actions**:
+
+| Secret | Uso |
+|--------|-----|
+| `AWS_ACCESS_KEY_ID` | Credencial del usuario IAM de CI |
+| `AWS_SECRET_ACCESS_KEY` | Secreto del mismo usuario |
+| `S3_BUCKET_NAME` | Bucket donde vive el estado |
+
+Para crear esas credenciales: **IAM → Users → Create user**, sin acceso a consola, con permisos
+sobre el bucket de estado y los recursos que gestiona `09-ci-cd`. Genera la *Access Key* en
+*Security credentials* y guárdala solo en los secrets de GitHub.
+
+---
+
+## 🌐 8. Terraform Registry
+
+El [Registry](https://registry.terraform.io/) es el catálogo oficial de providers y módulos:
+
+- Los providers se declaran en `required_providers` y `terraform init` los descarga.
+- Un módulo se referencia con `source = "registry.terraform.io/<NAMESPACE>/<NAME>/<PROVIDER>"`.
+- Reutilizar módulos del Registry acelera el trabajo y estandariza patrones.
+
+---
+
+## 🔎 9. `data` vs `import`
+
+Dos formas de trabajar con recursos que ya existen, con propósitos distintos:
+
+| | `data` source | `terraform import` |
+|---|---|---|
+| Propósito | **Leer** información de un recurso existente. | **Adoptar** el recurso en el estado. |
+| Crea recurso | No. Solo consulta. | No crea, pero lo vincula al recurso declarado. |
+| Lo gestiona Terraform | No. | Sí, a partir de la importación. |
+| Uso típico | Consultar IDs, ARNs o configuración. | Administrar algo que ya existe sin recrearlo. |
+| En el curso | [05-data](./05-data/) lee un grupo IAM. | [08-import](./08-import/) importa un bucket S3. |
+
+---
+
+## 🧰 10. Makefile
+
+El [Makefile](./Makefile) envuelve los comandos de Terraform; la clase se elige con `DIR`:
 
 ```sh
-terraform init \
-  -backend-config="bucket=apps-afperdomo-backup-bucket" \
-  -backend-config="region=us-east-1" \
-  -backend-config="key=terraform.tfstate"
+make help                     # lista los comandos por sección
+make plan  DIR=06-ec2         # genera 06-ec2/plan.out
+make apply DIR=06-ec2         # aplica el plan guardado
+make fmt                      # formatea todo el repositorio
 ```
 
-También puedes usar un archivo separado de backend config, por ejemplo `backend.config`:
+| Grupo | Comandos |
+|-------|----------|
+| **Flujo principal** | `init`, `init-backend`, `get`, `validate`, `plan`, `apply`, `apply-auto`, `destroy` |
+| **Estado y recursos** | `state-list`, `refresh`, `import`, `taint`, `untaint` |
+| **Inspección** | `output`, `show`, `console`, `providers`, `modules`, `test`, `graph` |
+| **Workspaces** | `workspace-list`, `workspace-new`, `workspace-select` |
+| **Calidad** | `fmt`, `fmt-check`, `check`, `all-init`, `all-validate`, `all-check` |
+| **Limpieza** | `clean-plan`, `clean` |
+
+Variables: `DIR` (clase), `TF` (binario), `PLAN` (nombre del plan), `ARGS` (flags extra), `NAME`
+(workspace), `ADDR`/`ID` (import/taint), `SKIP` (clases a excluir en `all-*`).
+
+> `clean-plan` borra los `plan.out`, que en este repositorio están versionados: revisa `git status`
+> después. Al final del Makefile hay una lista comentada de comandos que se podrían agregar
+> (`tflint`, `trivy`, `terraform-docs`, `infracost`, `state rm/mv`…).
+
+---
+
+## 📤 11. Utilidades
+
+Sufijo aleatorio para nombres de recursos que deben ser únicos (requiere el provider `random`):
 
 ```hcl
-bucket = "apps-afperdomo-backup-bucket"
-region = "us-east-1"
-key    = "terraform.tfstate"
-```
-
-Y luego inicializar con:
-
-```sh
-terraform init -backend-config=backend.config
-```
-
-Esto es especialmente útil cuando quieres mantener diferentes entornos (`dev`, `prod`) con configuraciones distintas sin modificar los archivos `.tf`.
-
-## 🌐 10. Terraform Registry
-
-Terraform Registry es el repositorio oficial de módulos y proveedores de Terraform. Desde allí puedes buscar y reutilizar módulos confiables, así como instalar proveedores adicionales con `terraform init`.
-
-- Un módulo en Registry puede ser referenciado con `source = "registry.terraform.io/<NAMESPACE>/<NAME>/<PROVIDER>"`.
-- Los proveedores se declaran en `required_providers` y se descargan automáticamente al hacer `terraform init`.
-- Usar Registry ayuda a acelerar el desarrollo y estandarizar patrones de infraestructura.
-
-## 🔎 11. Comparativa: `data` vs `import`
-
-Terraform ofrece dos formas distintas de trabajar con recursos existentes:
-
-- `data`: lee información de recursos que ya existen en la nube sin adoptar su gestión completa.
-- `import`: trae un recurso existente al estado de Terraform para que luego puedas gestionarlo como un recurso declarado.
-
-### ¿Cuándo usar cada uno?
-
-- Usa `data` cuando necesites consultar atributos de un recurso existente y no quieras que Terraform lo cree o destruya.
-- Usa `import` cuando quieras que Terraform comience a gestionar ese recurso existente como parte de tu infraestructura declarada.
-
-### Comparativa
-
-| Característica | `data` source | `terraform import` |
-| --- | --- | --- |
-| Propósito | Leer información de recursos existentes. | Adoptar un recurso existente en el estado de Terraform. |
-| Crea recurso | No. Solo consulta datos. | No crea, pero vincula el recurso existente al recurso declarado. |
-| Administración futura | El recurso no está gestionado plenamente por Terraform. | El recurso pasa a ser gestionado por Terraform tras la importación. |
-| Uso típico | Consultar IDs, ARNs, configuraciones u otros atributos. | Administrar un recurso existente sin recrearlo. |
-| Ejemplo en el curso | `05-data` lee un grupo IAM existente con `aws_iam_group`. | `08-import` importa un bucket S3 existente en el estado con `terraform import`. |
-
-### Nota práctica
-
-En `05-data` se muestra cómo usar un `data` source para leer un recurso ya existente en AWS y usar sus valores en la configuración. En `08-import` se muestra cómo traer un recurso existente al estado de Terraform para gestionarlo posteriormente.
-
-## 12. Utilidades
-
-Recurso para crear sufijos o prefijos para colocarle a los nombres de los recursos
-
-```json
 resource "random_string" "suffix" {
   length  = 4
   special = false
@@ -374,6 +310,16 @@ resource "random_string" "suffix" {
 }
 ```
 
+---
+
+## 📐 12. Diagramas
+
+Los diagramas de arquitectura de las clases viven en [`diagrams/`](./diagrams/) como fuente HTML
+(autocontenida) más PNG en tema claro y oscuro. Se referencian desde el README de cada clase y no se
+regeneran en CI. Los flujos y secuencias, en cambio, son **Mermaid** dentro de cada README.
+
+---
+
 ## 📜 Licencia
 
-Este proyecto está bajo la licencia MIT. Consulta el archivo `LICENSE` en la raíz del repositorio para más detalles.
+Este proyecto está bajo la licencia MIT. Consulta el archivo [`LICENSE`](./LICENSE) para más detalles.
