@@ -123,8 +123,8 @@ Pasos del job:
 | 7 | `terraform plan -out plan.out` | Genera el plan y lo guarda. |
 | 8 | `terraform apply plan.out` | En `push` a `main` o en un run manual. |
 
-> 💡 El `apply` crea **dos** recursos: el bucket `${org}-${project}-${env}-ci-cd` y el objeto
-> `index.html` dentro de él.
+> 💡 El `apply` crea **dos** recursos: el bucket `${org}new-${project}-${env}-ci-cd` y el objeto
+> `index.html` dentro de él. El sufijo `new` está porque los nombres de S3 son globales.
 
 ---
 
@@ -165,9 +165,9 @@ configuración de credenciales fallan.
 
 ## 🚀 Cómo configurarlo
 
-1. **Crea el usuario IAM de CI** (sin acceso a consola) con permisos mínimos: el bucket de estado y
-   S3 para los recursos de la clase (`CreateBucket`, `PutObject`, `DeleteObject`). En producción, limita
-   a los ARNs concretos.
+1. **Crea el usuario IAM de CI** (sin acceso a consola) con permisos sobre el bucket de estado y el de
+   la clase. El provider lee y escribe varios atributos (tags, versioning, policy…), así que para el
+   laboratorio usa `AmazonS3FullAccess`; en producción, limita a los ARNs y acciones necesarias.
 2. **Genera una Access Key** en *Security credentials* y guárdala solo en los secrets.
 3. **Crea el bucket de estado** (o reutiliza uno) y pon su nombre en `S3_BUCKET_NAME`. El backend de
    `backend.tf` tiene el `bucket` vacío a propósito: se completa con `-backend-config` (la región ya
@@ -242,8 +242,8 @@ valores y el `.tfvars` real (ignorado por git) los fija si quieres cambiarlos.
 |---------|-------|----------|
 | `Missing region value` / `Invalid Value` en `init` | Faltan los `-backend-config` del bucket y la región. | Pasarlos (o configurarlos como secrets en CI). |
 | `No valid credential sources found` | Los secrets no están o el workflow no los inyecta. | Revisar `AWS_ACCESS_KEY_ID` y `AWS_SECRET_ACCESS_KEY`. |
-| `AccessDenied` en `plan`/`apply` | El usuario de CI no tiene permisos. | Ajustar su política (bucket de estado + recursos de la clase). |
-| `BucketAlreadyExists` al aplicar | El nombre `felipecorp-tfcourse-dev-ci-cd` es global y está tomado. | Cambiar `org_name`/`project_name`/`environment`. |
+| `AccessDenied` en `plan`/`apply` | El usuario de CI no tiene permisos (incluye `s3:GetBucketTagging` y otras lecturas). | Para el lab, `AmazonS3FullAccess`; en producción, ajustar la política. |
+| `BucketAlreadyExists` al aplicar | El nombre del bucket es global y está tomado (por eso el código agrega `new`). | Cambiar `org_name`/`project_name`/`environment`, o agregar un sufijo único como el account ID. |
 | El workflow no se ejecuta | Cambiaste fuera de `09-ci-cd/` (filtro `paths`). | Tocar un archivo dentro de la carpeta o ajustar el filtro. |
 | `fmt --check` falla pero el job sigue verde | `continue-on-error: true`. | Formatear con `terraform fmt` o quitar esa opción. |
 | Dos ejecuciones se pisan | `apply` concurrente. | Añadir `concurrency` y confiar en el lock del backend. |
