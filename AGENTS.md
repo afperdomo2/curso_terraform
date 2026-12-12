@@ -66,7 +66,7 @@ en el README, una presentación o material de apoyo sin duplicarlo. Detalle y co
 [`diagrams/README.md`](diagrams/README.md).
 
 | Tipo de diagrama | Herramienta | Dónde vive |
-|------------------|-------------|------------|
+| ------------------ | ------------- | ------------ |
 | **Arquitectura / topología** (el diagrama principal de una clase) | skill `stack-diagram`: logos oficiales de Terraform, AWS, etc. sobre tiles, grupos estilo cloud-vendor | `diagrams/<clase>-<slug>.html` (fuente) + `.png` y `-dark.png` (render claro/oscuro) |
 | Flujos, secuencias, decisiones, grafos de dependencias | **Mermaid** en línea | bloque ` ```mermaid ` dentro del README de la clase |
 | Explicación de relaciones (contención, jerarquía, proceso) | skill `diagram-design` | `diagrams/<clase>-<slug>.html` + PNG claro/oscuro, embebido en el README |
@@ -101,3 +101,33 @@ Reglas que resume esa skill:
 - Al añadir una clase documentada se actualizan la tabla del `README.md` raíz (icono 📄),
   [`diagrams/README.md`](diagrams/README.md) y
   [`references/class-map.md`](.opencode/skills/curso-readme/references/class-map.md).
+
+## Planes y resúmenes de cambios
+
+### Cuánto detalle
+
+- **Cambio pequeño** (1-2 archivos, sin UI, datos ni flujo nuevo): resumen de 3 líneas, sin diagramas.
+- **Cambio mediano o grande** (UI nueva, flujo nuevo, cambios en datos o API, 3+ archivos): presenta un plan antes de escribir código y espera mi aprobación.
+
+### Formato del plan
+
+Incluye solo las secciones que apliquen al cambio:
+
+1. **Objetivo**: qué se logra, en 2 líneas.
+2. **Interfaz** (si hay UI web, móvil o de escritorio): wireframe ASCII del antes y del después, y los estados relevantes (cargando, vacío, error).
+3. **Flujo**: diagrama ASCII del recorrido de punta a punta, según la arquitectura del proyecto (por ejemplo: pantalla → estado → servicio → API → lógica → base de datos; o evento → proceso → resultado).
+4. **Datos y contratos**: esquema de datos antes/después; endpoints o interfaces nuevas con entrada y salida.
+5. **Archivos**: tabla `archivo | qué cambia | por qué`. Explica el efecto del cambio, no solo el nombre del archivo.
+6. **Decisiones y riesgos**: si hay dos o más formas razonables, preséntalas con pros y contras y espera mi decisión. Señala qué podría romperse.
+7. **Verificación**: cómo comprobar que funciona (pruebas, pasos manuales).
+
+### Reglas para los diagramas
+
+- Usa ASCII (máximo 80 columnas). No uses Mermaid en la terminal.
+- Marca `[NUEVO]` lo que se agrega y `[CAMBIA]` lo que se modifica; lo demás es existente.
+- Un diagrama por idea; no dibujes lo que no cambia ni lo que es obvio.
+- Si el plan es grande, guárdalo también en `docs/plans/<nombre>.md` con diagramas Mermaid y dime la ruta.
+
+### Al terminar
+
+Resume lo hecho con un diagrama del flujo resultante, qué cambió en la UI o en los datos, las diferencias respecto al plan y lo que falta por verificar.

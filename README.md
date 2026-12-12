@@ -35,7 +35,7 @@ con su propio estado, así que puedes entrar por cualquier punto.
 | **Cuenta de AWS** | Las clases crean recursos reales (IAM, S3, EC2). |
 | **Credenciales en el entorno** | `aws configure`, `AWS_PROFILE` o variables `AWS_*`. |
 | *Opcional:* `make` | Atajos de los comandos de Terraform (ver [§10](#-10-makefile)). |
-| *Opcional:* `graphviz` | Para `make graph` / `terraform graph`. |
+| *Opcional:* `graphviz` | Para `terraform graph`. |
 
 Comprueba que todo responde antes de empezar:
 
@@ -59,7 +59,7 @@ curso_terraform/
 ├── 01-intro … 09-ci-cd/   # una carpeta por clase = un root module de Terraform
 ├── diagrams/              # diagramas de arquitectura (fuente HTML + PNG)
 ├── .github/workflows/     # CI/CD de la clase 09
-├── Makefile               # atajos de los comandos
+├── Makefile               # atajos a nivel de repositorio
 └── README.md
 ```
 
@@ -272,30 +272,47 @@ Dos formas de trabajar con recursos que ya existen, con propósitos distintos:
 
 ## 🧰 10. Makefile
 
-El [Makefile](./Makefile) envuelve los comandos de Terraform; la clase se elige con `DIR`:
+El [Makefile](./Makefile) solo contiene comandos que operan sobre todo el repositorio. Cada clase
+es un root module independiente, así que `init`, `plan`, `apply` y `destroy` se ejecutan dentro de
+su directorio:
 
 ```sh
-make help                     # lista los comandos por sección
-make plan  DIR=06-ec2         # genera 06-ec2/plan.out
-make apply DIR=06-ec2         # aplica el plan guardado
-make fmt                      # formatea todo el repositorio
+cd 06-ec2
+terraform init
+terraform plan -out=plan.out
+terraform apply plan.out
+```
+
+Desde la raíz:
+
+```sh
+make help          # lista los comandos disponibles
+make fmt           # formatea todo el repositorio
+make all-init      # inicializa todas las clases detectadas
+make all-validate  # valida todas las clases detectadas
+make all-check     # init + formato + validación de todas las clases
+make clean         # elimina .terraform (libera espacio; conserva el estado)
+make clean-all     # limpieza total: .terraform + plan.out
 ```
 
 | Grupo | Comandos |
 |-------|----------|
-| **Flujo principal** | `init`, `init-backend`, `get`, `validate`, `plan`, `apply`, `apply-auto`, `destroy` |
-| **Estado y recursos** | `state-list`, `refresh`, `import`, `taint`, `untaint` |
-| **Inspección** | `output`, `show`, `console`, `providers`, `modules`, `test`, `graph` |
-| **Workspaces** | `workspace-list`, `workspace-new`, `workspace-select` |
-| **Calidad** | `fmt`, `fmt-check`, `check`, `all-init`, `all-validate`, `all-check` |
-| **Limpieza** | `clean-plan`, `clean` |
+| **Repositorio** | `help`, `version`, `fmt`, `fmt-check` |
+| **Clases** | `all-init`, `all-validate`, `all-check` |
+| **Limpieza** | `clean`, `clean-plan`, `clean-all` |
 
-Variables: `DIR` (clase), `TF` (binario), `PLAN` (nombre del plan), `ARGS` (flags extra), `NAME`
-(workspace), `ADDR`/`ID` (import/taint), `SKIP` (clases a excluir en `all-*`).
+Variables: `TF` (binario), `PLAN` (nombre del plan) y `SKIP` (clases excluidas de `all-*`).
+Por defecto se excluyen `04-estado-remoto` y `09-ci-cd`, porque usan backend remoto y necesitan
+`-backend-config`; inicialízalas desde su directorio. Si ya están configuradas, inclúyelas con
+`SKIP=`, por ejemplo `make all-validate SKIP=09-ci-cd`.
 
-> `clean-plan` borra los `plan.out`, que en este repositorio están versionados: revisa `git status`
-> después. Al final del Makefile hay una lista comentada de comandos que se podrían agregar
-> (`tflint`, `trivy`, `terraform-docs`, `infracost`, `state rm/mv`…).
+`make clean` borra los directorios `.terraform` de todas las clases, que es donde viven los
+providers descargados (el provider AWS ocupa ~830 MB por clase). No toca `terraform.tfstate` ni
+los `plan.out`: al volver a usar una clase hay que ejecutar `terraform init`. Para borrar también
+los `plan.out` versionados usa `make clean-all` o `make clean-plan` y revisa `git status` después.
+
+> `clean` no destruye recursos de AWS. Para eliminarlos, entra en la clase y ejecuta
+> `terraform destroy`.
 
 ---
 

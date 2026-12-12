@@ -88,6 +88,10 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Artefactos de empaquetado de Lambda (los genera `archive_file`)
+build/
+*.zip
+
 ### VisualStudioCode ###
 .vscode/*
 !.vscode/settings.json
