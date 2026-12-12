@@ -37,9 +37,9 @@ terraform apply plan.out
 
 ## Trampas y detalles
 
-- Los archivos `plan.out` están versionados en todos los directorios de clase aunque son binarios
-  generados. Ejecutar `terraform plan -out=plan.out` los modifica; no hagas commit de artefactos de
-  plan salvo que se pida explícitamente.
+- Los archivos `plan.out` son artefactos generados e **ignorados por git** (`plan.out` está en
+  `.gitignore`). No los versiones: son binarios, no portables entre versiones de Terraform y
+  contienen un snapshot del estado (incluido el account ID). El CI genera el suyo en cada run.
 - Los archivos `.terraform.lock.hcl` están versionados. El provider está fijado exactamente en
   `6.41.0` en todas partes excepto `07-modulos` (`~> 6.41`, `required_version >= 1.8.0`). No subas
   versiones a la ligera.

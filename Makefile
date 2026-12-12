@@ -19,7 +19,7 @@
 #    make all-validate  # Valida todas las clases detectadas
 #    make all-check     # Init + formato + validación de todas las clases
 #    make clean         # Elimina .terraform (libera espacio; no toca el estado)
-#    make clean-all     # Limpieza total: .terraform + plan.out
+#    make clean-all     # Limpieza total: .terraform + plan.out (artefactos locales)
 #
 #  Variables
 #  ---------
@@ -112,8 +112,8 @@ clean: ## Elimina .terraform y artefactos locales (no toca el estado)
 	@find . -type f \( -name ".terraform.tfstate.lock.info" -o -name "crash.log" \) -delete
 	@echo ">> Espacio liberado. Ejecuta 'terraform init' en cada clase que vuelvas a usar."
 
-clean-plan: ## ⚠️ Borra los plan.out (están versionados: revisa git status)
+clean-plan: ## Borra los plan.out (artefactos locales ignorados por git)
 	@find . -name "$(PLAN)" -not -path "*/.terraform/*" -delete
-	@echo ">> Planes eliminados (revisa 'git status': están versionados)"
+	@echo ">> Planes eliminados. Se regeneran con 'terraform plan -out=$(PLAN)'."
 
 clean-all: clean clean-plan ## ⚠️ Limpieza total: .terraform + plan.out

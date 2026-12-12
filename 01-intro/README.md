@@ -429,13 +429,12 @@ seguidas debe terminar en **`No changes. Your infrastructure matches the configu
 | `No valid credential sources found` | Sin credenciales de AWS en el entorno. | Configurar `aws configure` o variables de entorno. |
 | `EntityAlreadyExists: User ... already exists` | El usuario existe en AWS pero no en el estado. | `terraform import aws_iam_user.app_server clase_01_intro-test-user` o borrar el usuario. |
 | `Error: Invalid region` | Región inexistente o mal escrita. | Revisar el valor de `region`. El error aparece en `plan`, no en `init`. |
-| `plan file was created by Terraform 1.14.8, but this is 1.17.3` | El `plan.out` versionado se generó con otra versión de Terraform; los planes **no son portables**. | Regenerar el plan con tu versión: `terraform plan -out plan.out`. |
+| `plan file was created by Terraform 1.14.8, but this is 1.17.3` | El `plan.out` se generó con otra versión de Terraform; los planes **no son portables**. | Regenerar el plan con tu versión: `terraform plan -out plan.out`. |
 | `terraform fmt -check` marca `terraform.tfvars` | El archivo de valores no está formateado. | `terraform fmt terraform.tfvars`. |
 
-> 💡 Nota de higiene del repositorio: `plan.out` está actualmente **versionado** en este
-> proyecto. Se recomienda sacarlo del índice (`git rm --cached 01-intro/plan.out`) y agregar
-> `*.out`/`plan.out` al `.gitignore`: es un artefacto binario que cambia en cada ejecución y
-> provoca justamente el error de versión de arriba.
+> 💡 `plan.out` está en `.gitignore`: es un artefacto local que cambia en cada ejecución y no es
+> portable entre versiones de Terraform (justamente el error de arriba). Se regenera con
+> `terraform plan -out plan.out`.
 
 ---
 

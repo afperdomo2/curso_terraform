@@ -310,7 +310,8 @@ Por defecto se excluyen `04-estado-remoto` y `09-ci-cd`, porque usan backend rem
 `make clean` borra los directorios `.terraform` de todas las clases, que es donde viven los
 providers descargados (el provider AWS ocupa ~830 MB por clase). No toca `terraform.tfstate` ni
 los `plan.out`: al volver a usar una clase hay que ejecutar `terraform init`. Para borrar también
-los `plan.out` versionados usa `make clean-all` o `make clean-plan` y revisa `git status` después.
+los `plan.out` locales usa `make clean-all` o `make clean-plan`; se regeneran con
+`terraform plan -out=plan.out`.
 
 > `clean` no destruye recursos de AWS. Para eliminarlos, entra en la clase y ejecuta
 > `terraform destroy`.
