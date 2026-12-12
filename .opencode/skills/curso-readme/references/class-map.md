@@ -14,6 +14,7 @@ en una clase anterior, se enlaza en vez de explicarse otra vez. Actualízalo al 
 | `07-modulos` | Módulos reutilizables, inputs/outputs entre módulos, refactor | `03` (locals), `06` (infra) | igual que `06` | ✅ README |
 | `08-import` | Bloque `import {}` declarativo, `aws_s3_bucket_versioning`, `lifecycle.prevent_destroy` | `01`, `03` | bucket S3 existente | ✅ README |
 | `09-ci-cd` | CI/CD con GitHub Actions, backend remoto en CI, secrets, apply que crea bucket + objeto | `04` (backend), `07` (módulos) | S3 (`aws_s3_bucket`, `aws_s3_object`), GitHub Actions | ✅ README |
+| `10-hola-mundo-lambda-api` | Lambda con ZIP (`archive_file`), rol de ejecución vs `lambda_permission`, API Gateway HTTP API con dos rutas (`GET /hello`, `POST /echo`), payload `2.0` | `01` (ciclo/variables), `02` (outputs), `03` (locals), `05` (data) | `aws_lambda_function`, `aws_apigatewayv2_*`, `aws_iam_role` | ✅ README |
 
 ## Notas que ahorran trabajo al documentar
 
@@ -33,5 +34,8 @@ en una clase anterior, se enlaza en vez de explicarse otra vez. Actualízalo al 
   `terraform destroy` falle a propósito.
 - **`09-ci-cd`**: el workflow **aplica** en push a `main`, no solo planifica. Verificado en
   `.github/workflows/terraform-ci-cd.yml`.
+- **`10-hola-mundo-lambda-api`**: dos funciones sobre **una sola** API Gateway HTTP API; el contraste
+  `GET /hello` vs `POST /echo` es intencional. `archive_file` genera los ZIP en el plan (no en AWS) y
+  `build/` está ignorado. No hay clase 11.
 - **Plantillas de variables**: `06-ec2` y `07-modulos` requieren `key_name`; `01-intro` requiere
   `region` y `app_name` si no se copia el `.example`.

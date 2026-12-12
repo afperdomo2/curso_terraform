@@ -5,7 +5,7 @@ español la documentación y los comentarios nuevos).
 
 ## Estructura del repositorio
 
-- No es un único proyecto de Terraform. Cada directorio numerado (`01-intro` … `09-ci-cd`) es un
+- No es un único proyecto de Terraform. Cada directorio numerado (`01-intro` … `10-hola-mundo-lambda-api`) es un
   root module independiente con su propio estado/backend. No existe un módulo raíz: entra siempre
   con `cd` al directorio de la clase antes de ejecutar `terraform`.
 - `07-modulos` es la única clase con módulos hijos: `07-modulos/modules/{networking,security,compute}`.

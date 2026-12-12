@@ -92,6 +92,10 @@ terraform.rc
 build/
 *.zip
 
+# Python (clase 10): caché de pruebas locales
+__pycache__/
+*.pyc
+
 ### VisualStudioCode ###
 .vscode/*
 !.vscode/settings.json

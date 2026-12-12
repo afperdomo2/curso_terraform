@@ -16,6 +16,7 @@ Así un mismo archivo sirve al README, a una presentación o a material de apoyo
 | `08-import-arquitectura.*` | [`08-import`](../08-import/README.md) | Bucket S3 importado (punteado) + versionado habilitado |
 | `09-ci-cd-arquitectura.*` | [`09-ci-cd`](../09-ci-cd/README.md) | GitHub Actions → Terraform → AWS (bucket + `index.html`), con el estado en S3 |
 | `09-ci-cd-flujo.*` | [`09-ci-cd`](../09-ci-cd/README.md) | Flowchart: PR = solo plan; push a `main` = plan + apply (bucket + `index.html`) |
+| `10-lambda-api-arquitectura.*` | [`10-hola-mundo-lambda-api`](../10-hola-mundo-lambda-api/README.md) | Terraform → API Gateway HTTP API → dos funciones Lambda (`hello` y `echo`) |
 
 ## Formato de cada diagrama
 

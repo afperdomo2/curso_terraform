@@ -32,7 +32,7 @@ con su propio estado, así que puedes entrar por cualquier punto.
 | Herramienta | Para qué |
 |-------------|----------|
 | **Terraform ≥ 1.10** | Todo el curso (`use_lockfile` del backend S3 requiere 1.10+). Probado con `1.17.3` y el provider AWS `6.41.0`. |
-| **Cuenta de AWS** | Las clases crean recursos reales (IAM, S3, EC2). |
+| **Cuenta de AWS** | Las clases crean recursos reales (IAM, S3, EC2, Lambda y API Gateway). |
 | **Credenciales en el entorno** | `aws configure`, `AWS_PROFILE` o variables `AWS_*`. |
 | *Opcional:* `make` | Atajos de los comandos de Terraform (ver [§10](#-10-makefile)). |
 | *Opcional:* `graphviz` | Para `terraform graph`. |
@@ -56,7 +56,7 @@ estado y no depende de las demás clases.
 
 ```
 curso_terraform/
-├── 01-intro … 09-ci-cd/   # una carpeta por clase = un root module de Terraform
+├── 01-intro … 10-hola-mundo-lambda-api/   # una carpeta por clase = un root module de Terraform
 ├── diagrams/              # diagramas de arquitectura (fuente HTML + PNG)
 ├── .github/workflows/     # CI/CD de la clase 09
 ├── Makefile               # atajos a nivel de repositorio
@@ -104,10 +104,11 @@ Tres detalles que ahorran dolores de cabeza:
 | [**07-modulos** 📄](./07-modulos/README.md) | Refactoriza la infraestructura de 06 en tres módulos reutilizables: `networking`, `security` y `compute`. |
 | [**08-import** 📄](./08-import/README.md) | Adopta un bucket S3 que ya existía con un bloque `import`, le habilita el versionado y lo protege con `prevent_destroy`. |
 | [**09-ci-cd** 📄](./09-ci-cd/README.md) | Pipeline con GitHub Actions: valida, planifica y aplica al hacer push a `main`. |
+| [**10-hola-mundo-lambda-api** 📄](./10-hola-mundo-lambda-api/README.md) | Dos funciones Lambda en Python, empaquetadas con `archive_file` y expuestas con una API Gateway HTTP API: `GET /hello` y `POST /echo`. |
 
 <sub>📄 = clase con guía completa · 📁 = código de la clase (sin README todavía)</sub>
 
-**Ruta sugerida:** `01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09`. Las clases 04, 05 y 08 usan
+**Ruta sugerida:** `01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10`. Las clases 04, 05 y 08 usan
 recursos que debes tener creados antes:
 
 | Clase | Necesita |
